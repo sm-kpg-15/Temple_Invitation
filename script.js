@@ -34,74 +34,7 @@
   });
 
   /* --------------------------------------------------------------------------
-     1. Web Audio Temple Bell & Celebration Chimes
-     -------------------------------------------------------------------------- */
-  function ringTempleBell() {
-    if (!soundEnabled) return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    try {
-      const ctx = new AudioCtx();
-      const now = ctx.currentTime;
-      const partials = [
-        { freq: 392.0, amp: 0.16, decay: 2.8 },
-        { freq: 784.0, amp: 0.09, decay: 2.2 },
-        { freq: 1176.0, amp: 0.055, decay: 1.7 },
-        { freq: 1620.0, amp: 0.035, decay: 1.3 },
-      ];
-
-      partials.forEach(({ freq, amp, decay }) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(amp, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + decay + 0.05);
-      });
-    } catch {
-      // Ignore autoplay restrictions
-    }
-  }
-
-  function playChimeSequence(mode = "open") {
-    if (!soundEnabled) return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    try {
-      const ctx = new AudioCtx();
-      const now = ctx.currentTime;
-      const notes =
-        mode === "open"
-          ? [392.0, 493.88, 587.33, 783.99, 987.77]
-          : [523.25, 659.25, 783.99, 1046.5];
-
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = idx === 0 ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
-        gain.gain.setValueAtTime(0.0001, now + idx * 0.1);
-        gain.gain.exponentialRampToValueAtTime(0.05, now + idx * 0.1 + 0.035);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.1 + 1.6);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.1);
-        osc.stop(now + idx * 0.1 + 1.65);
-      });
-    } catch {
-      // Ignore autoplay restrictions
-    }
-  }
-
-  /* --------------------------------------------------------------------------
-     2. Bilingual Hydration (English & Tamil)
+     1. Bilingual Hydration (English & Tamil)
      -------------------------------------------------------------------------- */
   const $ = (id) => document.getElementById(id);
   const setText = (id, text) => {
@@ -518,7 +451,6 @@
       setTimeout(() => particlesApi.spawnSparkBurst(0.42, 0.38, 24), 220);
       setTimeout(() => particlesApi.spawnSparkBurst(0.58, 0.42, 24), 420);
 
-      playChimeSequence("reveal");
       countdownCtrl.start();
     }
 
@@ -674,7 +606,6 @@
       requestAnimationFrame(() => {
         scrollContainer.scrollTop = 0;
       });
-      playChimeSequence("invite");
     }
 
     function startEntranceSequence() {
@@ -684,7 +615,6 @@
 
       startBgMusic();
       particlesApi.spawnSparkBurst(0.5, 0.52, 42);
-      ringTempleBell();
 
       // 1. Purple envelope parts smoothly along its V-cut
       envelopeCurtain.classList.add("is-opening");
@@ -696,7 +626,6 @@
       // 2. Golden temple doors open quickly BEFORE zooming
       schedule(() => {
         gopuramCamera.classList.add("is-doors-open");
-        ringTempleBell();
       }, 820);
 
       // 3. Slower zoom through the open doors into smooth golden-yellow sanctum light
@@ -711,7 +640,6 @@
         document.body.classList.remove("state-envelope");
         document.body.classList.add("state-darshan");
         particlesApi.seedInitialPetals();
-        playChimeSequence("open");
       }, 2630);
 
       // 5. Exactly 5 seconds after God pic appears, open the Teppakolam City page
